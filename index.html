@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Bisease SHS — ICT Mid-Term Assessment</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="masthead">
+  <div class="crest">
+    <div class="crest-mark">B</div>
+    <div class="crest-text">
+      <h1>Bisease Senior High School</h1>
+      <p>ICT &middot; Sem 2 Mid-Term &middot; Week 6</p>
+    </div>
+  </div>
+  <div id="timerBadge"><span class="dot"></span><span id="timerText">60:00</span></div>
+</div>
+
+<div class="shell">
+
+  <!-- ===== GATE SCREEN ===== -->
+  <div class="card" id="gateScreen">
+    <p class="eyebrow">Information &amp; Communication Technology</p>
+    <h2 class="gate-title">Mid-Term Assessment</h2>
+    <p class="gate-sub">70 questions &middot; 1 hour &middot; Single attempt. Enter your details below to begin.</p>
+
+    <div class="field">
+      <label for="studentName">Full name</label>
+      <input id="studentName" type="text" placeholder="e.g. Nana Lawson" autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for="studentClass">Class</label>
+      <input id="studentClass" type="text" placeholder="e.g. FORM 1 HOME ECONS (D)" autocomplete="off" />
+    </div>
+    <p class="error-text" id="gateError">Please enter both your name and class to continue.</p>
+
+    <div class="rules">
+      <h3>Before you start</h3>
+      <ul>
+        <li>You have exactly <strong>60 minutes</strong>. The test submits itself automatically when time runs out.</li>
+        <li>Do not switch tabs, minimise the window, or open other apps — this is detected and recorded.</li>
+        <li>Each question has one correct option. You can move between questions before submitting.</li>
+        <li>Once you click <strong>Submit Test</strong>, your answers are final.</li>
+      </ul>
+    </div>
+
+    <button class="btn-primary" id="startBtn">Start Test</button>
+    <p class="hint">Your name, class, score and time are sent to your teacher automatically on submission.</p>
+  </div>
+
+  <!-- ===== EXAM SCREEN ===== -->
+  <div class="card" id="examScreen">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 70 answered</div>
+    </div>
+
+    <div class="q-number" id="qNumber">Question 1 of 70</div>
+    <p class="q-text" id="qText"></p>
+    <div class="options" id="optionsWrap"></div>
+
+    <div class="nav-row">
+      <button class="btn-secondary" id="prevBtn">&larr; Previous</button>
+      <div class="spacer"></div>
+      <button class="btn-secondary" id="nextBtn">Next &rarr;</button>
+    </div>
+
+    <div class="jumpgrid" id="jumpGrid"></div>
+
+    <div style="margin-top:26px; text-align:center;">
+      <button class="btn-primary" id="submitBtn" style="background:linear-gradient(135deg,var(--brass) 0%, var(--brass-2) 100%); box-shadow:0 6px 16px rgba(184,134,47,0.35);">Submit Test</button>
+    </div>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div class="card" id="resultScreen">
+    <p class="eyebrow">Assessment Complete</p>
+    <h2 class="gate-title" id="resultName">Well done</h2>
+    <div class="score-ring" id="scoreRing">
+      <div class="score-ring-inner">
+        <strong id="scorePct">0%</strong>
+        <span>Score</span>
+      </div>
+    </div>
+    <div class="result-meta">
+      <div><strong id="resultCorrect">0</strong><span>Correct</span></div>
+      <div><strong id="resultWrong">0</strong><span>Incorrect</span></div>
+      <div><strong id="resultTime">0:00</strong><span>Time Used</span></div>
+    </div>
+    <div id="syncStatus">Sending your result to your teacher…</div>
+    <p class="hint" id="reviewHint">You may close this window. Good luck!</p>
+  </div>
+
+</div>
+
+<!-- ===== LOCK OVERLAY ===== -->
+<div id="lockOverlay">
+  <div class="lockcard">
+    <h2 id="lockTitle">Tab switch detected</h2>
+    <p id="lockText">Leaving this tab during the test is not allowed. This has been recorded. Return to the test to continue — further attempts may end your test automatically.</p>
+    <button class="btn-primary" id="lockReturnBtn" style="width:auto; padding:14px 30px;">Return to Test</button>
+  </div>
+</div>
+
+<script src="script.js"></script>   
+</body>
+</html>
