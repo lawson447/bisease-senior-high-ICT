@@ -1,10 +1,11 @@
- /* =========================================================
+(function(){
+
+  /* =========================================================
      CONFIG — set your Google Apps Script Web App URL here.
      See the docstring at the bottom of this file for the
      5-minute setup script to paste into Google Sheets.
   ========================================================== */
-  (function(){
-  const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwSlPYmdP_RAHkblFNAw9FvhVlkmreyhvjLAkboByXGBXRFAti3sOi6Or2QbnZiz8NX/exec"; // e.g. "https://script.google.com/macros/s/XXXXX/exec"
+  const SHEET_WEBHOOK_URL = ""; // e.g. "https://script.google.com/macros/s/XXXXX/exec"
   const TEST_DURATION_SECONDS = 60 * 60; // 1 hour
   const MAX_TAB_WARNINGS = 2; // warnings allowed before auto-submit
 
@@ -85,10 +86,35 @@
   ];
 
   /* =========================================================
+     SHUFFLE HELPERS
+  ========================================================== */
+
+  // Fisher-Yates in-place shuffle — returns a NEW shuffled copy
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Shuffles question order AND option order for each question.
+  // Tracks where the correct answer lands after the option shuffle.
+  function buildSession(bank){
+    return shuffle(bank).map(item => {
+      const pairs = item.opts.map((o, i) => ({ text: o, correct: i === item.a }));
+      const sp = shuffle(pairs);
+      return { q: item.q, opts: sp.map(p => p.text), a: sp.findIndex(p => p.correct) };
+    });
+  }
+
+  /* =========================================================
      STATE
   ========================================================== */
   let studentName = "", studentClass = "";
-  let answers = new Array(QUESTIONS.length).fill(null);
+  let SESSION_QUESTIONS = []; // populated fresh at test start
+  let answers = [];
   let current = 0;
   let timeRemaining = TEST_DURATION_SECONDS;
   let timerInterval = null;
@@ -122,6 +148,10 @@
   });
 
   function beginTest(){
+    // Build a uniquely shuffled question + option set for this student
+    SESSION_QUESTIONS = buildSession(QUESTIONS);
+    answers = new Array(SESSION_QUESTIONS.length).fill(null);
+
     gateScreen.style.display = 'none';
     examScreen.style.display = 'block';
     timerBadge.classList.add('show');
@@ -162,8 +192,8 @@
      RENDERING
   ========================================================== */
   function renderQuestion(){
-    const item = QUESTIONS[current];
-    document.getElementById('qNumber').textContent = `Question ${current+1} of ${QUESTIONS.length}`;
+    const item = SESSION_QUESTIONS[current];
+    document.getElementById('qNumber').textContent = `Question ${current+1} of ${SESSION_QUESTIONS.length}`;
     document.getElementById('qText').textContent = item.q;
     const wrap = document.getElementById('optionsWrap');
     wrap.innerHTML = '';
@@ -181,7 +211,7 @@
     });
     document.getElementById('prevBtn').disabled = (current === 0);
     document.getElementById('prevBtn').style.opacity = (current === 0) ? '0.4' : '1';
-    document.getElementById('nextBtn').textContent = (current === QUESTIONS.length-1) ? 'Review →' : 'Next →';
+    document.getElementById('nextBtn').textContent = (current === SESSION_QUESTIONS.length-1) ? 'Review →' : 'Next →';
     updateJumpGrid();
   }
 
@@ -193,14 +223,15 @@
 
   function updateProgress(){
     const answeredCount = answers.filter(a => a !== null).length;
-    document.getElementById('progressLabel').textContent = `${answeredCount} / ${QUESTIONS.length} answered`;
-    document.getElementById('progressFill').style.width = (answeredCount / QUESTIONS.length * 100) + '%';
+    const total = SESSION_QUESTIONS.length;
+    document.getElementById('progressLabel').textContent = `${answeredCount} / ${total} answered`;
+    document.getElementById('progressFill').style.width = (answeredCount / total * 100) + '%';
   }
 
   function buildJumpGrid(){
     const grid = document.getElementById('jumpGrid');
     grid.innerHTML = '';
-    QUESTIONS.forEach((_, idx) => {
+    SESSION_QUESTIONS.forEach((_, idx) => {
       const b = document.createElement('button');
       b.textContent = idx+1;
       b.addEventListener('click', () => { current = idx; renderQuestion(); });
@@ -221,7 +252,7 @@
     if(current > 0){ current--; renderQuestion(); }
   });
   document.getElementById('nextBtn').addEventListener('click', () => {
-    if(current < QUESTIONS.length-1){ current++; renderQuestion(); }
+    if(current < SESSION_QUESTIONS.length-1){ current++; renderQuestion(); }
   });
 
   document.getElementById('submitBtn').addEventListener('click', () => {
@@ -311,9 +342,9 @@
     if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
 
     let correct = 0;
-    answers.forEach((ans, idx) => { if(ans === QUESTIONS[idx].a) correct++; });
-    const wrong = QUESTIONS.length - correct;
-    const pct = Math.round((correct / QUESTIONS.length) * 100);
+    answers.forEach((ans, idx) => { if(ans === SESSION_QUESTIONS[idx].a) correct++; });
+    const wrong = SESSION_QUESTIONS.length - correct;
+    const pct = Math.round((correct / SESSION_QUESTIONS.length) * 100);
     const timeUsedSec = TEST_DURATION_SECONDS - timeRemaining;
     const tm = Math.floor(timeUsedSec/60), ts = timeUsedSec%60;
 
@@ -338,7 +369,7 @@
     sendToSheet({
       name: studentName,
       className: studentClass,
-      correct, wrong, total: QUESTIONS.length, percent: pct,
+      correct, wrong, total: SESSION_QUESTIONS.length, percent: pct,
       timeUsedSeconds: timeUsedSec,
       submittedReason: reason,
       timestamp: new Date().toISOString()
