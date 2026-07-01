@@ -5,7 +5,7 @@
      See the docstring at the bottom of this file for the
      5-minute setup script to paste into Google Sheets.
   ========================================================== */
-  const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwHpVuIBlpOse5o5nbZLUARZXO7IawbVDqsBxrWIiqRqWqlIqS4TpBIGHT-uyrbGjBV/exec"; // e.g. "https://script.google.com/macros/s/XXXXX/exec"
+  const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxgvDlrKh4rceQuR9p-Py-pRsmWgqyat42XJyFFjBuGm3bIM1YmwstsyIGOG5VsmJTL/exec"; // e.g. "https://script.google.com/macros/s/XXXXX/exec"
   const TEST_DURATION_SECONDS = 60 * 60; // 1 hour
   const MAX_TAB_WARNINGS = 2; // warnings allowed before auto-submit
 
